@@ -1,0 +1,53 @@
+import java.util.Scanner;
+public class CRC_CCITT_Custom {
+ public static String computeCRC(String data, String divisor) {
+ int dataLength = data.length();
+ int divisorLength = divisor.length();
+ // Append zero bits to the end of the data, based on divisor length
+ String paddedData = data + "0".repeat(divisorLength - 1);
+ // Convert data and divisor to arrays for easy manipulation
+ char[] dataBits = paddedData.toCharArray();
+ char[] divisorBits = divisor.toCharArray();
+ // Perform bitwise division
+ for (int i = 0; i <= dataLength - 1; i++) {
+ if (dataBits[i] == '1') {
+ // Perform XOR with the divisor bits
+ for (int j = 0; j < divisorLength; j++) {
+ dataBits[i + j] = dataBits[i + j] == divisorBits[j] ? '0' : '1';
+ }
+ }
+ }
+ // Extract remainder as the last part of dataBits
+ StringBuilder remainder = new StringBuilder();
+ for (int k = dataLength; k < dataBits.length; k++) {
+ remainder.append(dataBits[k]);
+ }
+ return remainder.toString();
+ }
+ public static void main(String[] args) {
+ Scanner scanner = new Scanner(System.in);
+ // Get data size from user
+ System.out.println("Enter the size of data (in bits): ");
+ int dataSize = scanner.nextInt(); 
+ 
+scanner.nextLine(); // Consume newline
+ // Get binary data from user
+ System.out.println("Enter the binary data: ");
+ String data = scanner.nextLine();
+ 
+ // Validate data length
+ if (data.length() != dataSize) {
+ System.out.println("Error: Data length does not match the specified size.");
+ return;
+ }
+ // Get divisor from user
+ System.out.println("Enter the divisor (polynomial) in binary: ");
+ String divisor = scanner.nextLine();
+ // Calculate CRC using the given divisor
+ String crcRemainder = computeCRC(data, divisor);
+ // Display the result
+ System.out.println("Computed CRC remainder: " + crcRemainder);
+ System.out.println("Transmitted data with CRC remainder: " + data + crcRemainder);
+ scanner.close();
+ }
+}
