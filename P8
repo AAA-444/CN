@@ -1,0 +1,78 @@
+Server 
+import java.net.*;
+import java.io.*;
+public class udpserver {
+ public static void main(String[] args) throws Exception {
+ int port = 3333; // Replace with your desired port number
+ DatagramSocket serverSocket = new DatagramSocket(port);
+ System.out.println("Server started on port " + port);
+ byte[] receiveBuffer = new byte[1024];
+ byte[] sendBuffer;
+ while (true) {
+ DatagramPacket receivePacket = new DatagramPacket(receiveBuffer, 
+receiveBuffer.length);
+ serverSocket.receive(receivePacket);
+ String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
+ System.out.println("Client: " + message);
+ 
+ String ack = "Message received";
+ sendBuffer = ack.getBytes();
+ DatagramPacket ackPacket = new DatagramPacket(sendBuffer, sendBuffer.length, 
+receivePacket.getAddress(), receivePacket.getPort());
+ serverSocket.send(ackPacket);
+ if (message.equalsIgnoreCase("stop")) {
+ break;
+ }
+ }
+ serverSocket.close();
+ System.out.println("Server stopped.");
+ }
+}
+
+
+Client:
+import java.net.*;
+import java.io.*;
+public class udpclient {
+ public static void main(String[] args) throws Exception {
+ int port = 3333; 
+ String serverAddress = "localhost"; 
+ DatagramSocket clientSocket = new DatagramSocket();
+ BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+ String message;
+ while (true) {
+ message = br.readLine();
+ byte[] sendBuffer = message.getBytes();
+ DatagramPacket sendPacket = new DatagramPacket(sendBuffer, sendBuffer.length, 
+InetAddress.getByName(serverAddress), port);
+ clientSocket.send(sendPacket);
+ if (message.equalsIgnoreCase("stop")) {
+ break;
+ }
+ byte[] receiveBuffer = new byte[1024];
+ DatagramPacket receivePacket = new DatagramPacket(receiveBuffer, 
+receiveBuffer.length);
+ clientSocket.receive(receivePacket);
+ String ack = new String(receivePacket.getData(), 0, receivePacket.getLength());
+ System.out.println("Server: " + ack);
+ }
+ clientSocket.close();
+ System.out.println("Client stopped.");
+ }
+} 
+
+
+OUTPUT:-
+Server
+student@user-ThinkCentre-neo-50t-Gen-3:~$ gedit udpserver.java
+student@user-ThinkCentre-neo-50t-Gen-3:~$ javac udpserver.java
+student@user-ThinkCentre-neo-50t-Gen-3:~$ java udpserver
+Server started on port 3333
+Client: vviet
+Client
+student@user-ThinkCentre-neo-50t-Gen-3:~$ gedit client.java
+student@user-ThinkCentre-neo-50t-Gen-3:~$ java client
+Enter the filename: client.java
+Connected to server.
+Receiving file...
+File received successfully.
