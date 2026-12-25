@@ -1,0 +1,55 @@
+class SlidingWindowProtocol {
+ private int windowSize;
+ private int[] frameStatus;
+ private int totalFrames;
+ public SlidingWindowProtocol(int totalFrames, int windowSize) {
+ this.totalFrames = totalFrames;
+ this.windowSize = windowSize;
+ this.frameStatus = new int[totalFrames];
+ }
+ public void simulateTransmission() {
+ int sentFrames = 0;
+ Scanner sc = new Scanner(System.in);
+ while (sentFrames < totalFrames) {
+ int framesToSend = Math.min(windowSize, totalFrames - sentFrames);
+ System.out.println("\nSending frames: ");
+ for (int i = sentFrames; i < sentFrames + framesToSend; i++) {
+ System.out.println("Frame " + (i + 1) + " sent.");
+ frameStatus[i] = 1; // Mark as sent
+ }
+ // Simulate Acknowledgments
+ for (int i = sentFrames; i < sentFrames + framesToSend; i++) {
+ System.out.print("Is frame " + (i + 1) + " acknowledged? (y/n): ");
+ char ack = sc.next().charAt(0);
+ if (ack == 'y' || ack == 'Y') {
+ System.out.println("Frame " + (i + 1) + " acknowledged.");
+ frameStatus[i] = 2; // Mark as acknowledged
+ } else {
+ System.out.println("Frame " + (i + 1) + " not acknowledged. Resending from frame " 
++ (i + 1) + ".");
+ sentFrames = i; // Go back to this frame
+ break;
+ }
+ if (i == sentFrames + framesToSend - 1) { VVIET, Mysuru
+ 
+sentFrames += framesToSend; // Move the window forward if all frames are 
+acknowledged
+ }
+ }
+ }
+ System.out.println("\nAll frames have been transmitted successfully!");
+ sc.close();
+ }
+}
+public class Main {
+ public static void main(String[] args) {
+ Scanner sc = new Scanner(System.in);
+ System.out.print("Enter the total number of frames: ");
+ int totalFrames = sc.nextInt();
+ System.out.print("Enter the window size: ");
+ int windowSize = sc.nextInt();
+ SlidingWindowProtocol swp = new SlidingWindowProtocol(totalFrames, windowSize);
+ swp.simulateTransmission();
+ sc.close();
+ }
+}
