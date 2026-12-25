@@ -1,0 +1,39 @@
+import java.math.BigInteger;
+import java.security.SecureRandom;
+import java.util.Scanner;
+public class RSA {
+ private BigInteger p, q, N, e, d;
+ public RSA() {
+ generateKeys();
+ }
+ private void generateKeys() {
+ SecureRandom random = new SecureRandom();
+ p = BigInteger.probablePrime(512, random);
+ q = BigInteger.probablePrime(512, random);
+ N = p.multiply(q);
+ BigInteger phiN = (p.subtract(BigInteger.ONE)).multiply(q.subtract(BigInteger.ONE));
+ e = BigInteger.probablePrime(512, random);
+ while (e.gcd(phiN).compareTo(BigInteger.ONE) > 0) {
+ e = e.add(BigInteger.ONE);
+ }
+ d = e.modInverse(phiN);
+ }
+ public BigInteger encrypt(BigInteger message) {
+ return message.modPow(e, N);
+ }
+ public BigInteger decrypt(BigInteger ciphertext) {
+ return ciphertext.modPow(d, N);
+ }
+ public static void main(String[] args) {
+ Scanner scanner = new Scanner(System.in);
+ System.out.print("Enter the message to encrypt: ");
+ String message = scanner.nextLine();
+ RSA rsa = new RSA(); VVIET, Mysuru
+ 
+ BigInteger plaintext = new BigInteger(message.getBytes());
+ BigInteger ciphertext = rsa.encrypt(plaintext);
+ BigInteger decryptedText = rsa.decrypt(ciphertext);
+ System.out.println("Encrypted message: " + ciphertext);
+ System.out.println("Decrypted message: " + new String(decryptedText.toByteArray()));
+ }
+}
