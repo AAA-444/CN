@@ -1,0 +1,45 @@
+import java.util.Timer;
+import java.util.TimerTask;
+public class LeakyBucketAlgorithm {
+ private static final int BUCKET_SIZE = 10; // Maximum tokens in the bucket
+ private static final int TOKEN_RATE = 2; // Tokens added per second
+ private int currentTokens;
+ private Timer timer;
+ public LeakyBucketAlgorithm() {
+ currentTokens = BUCKET_SIZE;
+ timer = new Timer();
+ timer.scheduleAtFixedRate(new TokenRefillTask(), 0, 1000 / TOKEN_RATE);
+ }
+ public synchronized boolean sendPacket() {
+ if (currentTokens > 0) {
+ currentTokens--;
+ return true;
+ } else {
+ return false;
+ }
+ }
+ private class TokenRefillTask extends TimerTask {
+ @Override
+ public void run() {
+ if (currentTokens < BUCKET_SIZE) {
+ currentTokens++;
+ }
+ }
+ }
+ public static void main(String[] args) {
+ LeakyBucketAlgorithm leakyBucket = new LeakyBucketAlgorithm();
+ // Simulate sending packets
+ for (int i = 0; i < 20; i++) {
+ if (leakyBucket.sendPacket()) {
+ System.out.println("Packet sent: " + i);
+ } else {
+ System.out.println("Packet dropped: " + i);
+ }
+ try {
+ Thread.sleep(100); // Simulate packet transmission time
+ } catch (InterruptedException e) {
+ e.printStackTrace();
+ } 
+ }
+ }
+}
